@@ -1,0 +1,61 @@
+import os
+from cryptography.fernet import Fernet
+
+## --- Funções de Criptografia ---
+
+def gerar_chave_fernet():
+    """Gera uma nova chave Fernet e a salva em 'filekey.key'."""
+    key = Fernet.generate_key()
+    with open("filekey.key", "wb") as key_file:
+        key_file.write(key)
+    print(f"🔑 Chave de criptografia gerada e salva em: filekey.key")
+    return key
+
+def carregar_chave():
+    """Carrega a chave Fernet do arquivo 'filekey.key'."""
+    # Garante que a chave existe antes de tentar carregar
+    if not os.path.exists("filekey.key"):
+        print("ERRO: O arquivo 'filekey.key' não foi encontrado. Execute 'gerar_chave_fernet()' primeiro.")
+        return None
+    
+    return open("filekey.key", "rb").read()
+
+def criptografar_arquivo(nome_arquivo, chave):
+    """Criptografa o arquivo especificado usando a chave fornecida."""
+    
+    # 1. Inicializa o objeto Fernet com a chave
+    f = Fernet(chave)
+    
+    # 2. Lê os dados originais do arquivo
+    with open(nome_arquivo, "rb") as file:
+        dados_originais = file.read()
+    
+    # 3. Criptografa os dados
+    dados_criptografados = f.encrypt(dados_originais)
+    
+    # 4. Salva os dados criptografados em um novo arquivo
+    novo_nome = nome_arquivo + ".cifrado"
+    with open(novo_nome, "wb") as encrypted_file:
+        encrypted_file.write(dados_criptografados)
+        
+    print(f"✅ Arquivo '{nome_arquivo}' criptografado com sucesso como: '{novo_nome}'")
+
+# --- EXECUÇÃO ---
+
+# 1. Crie um arquivo de teste para criptografar
+NOME_ARQUIVO_TESTE = "dados_secretos.txt"
+with open(NOME_ARQUIVO_TESTE, "w") as f:
+    f.write("Esta é a informação que deve ser protegida.\n")
+    f.write("A criptografia garante que apenas quem tem a chave possa ler.\n")
+print(f"Criado arquivo de teste: {NOME_ARQUIVO_TESTE}")
+
+
+# 2. Gera a chave (Se você já tiver uma, use apenas 'carregar_chave()')
+chave_usada = gerar_chave_fernet() 
+
+# OU, se a chave já existir, use:
+# chave_usada = carregar_chave()
+
+# 3. Criptografa o arquivo
+if chave_usada:
+    criptografar_arquivo(NOME_ARQUIVO_TESTE, chave_usada)
